@@ -21,12 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
-      - name: Check node_modules
-        run: |
-          if [ ! -d "node_modules" ]; then
-            echo "❌ ERROR: node_modules not found. You must commit node_modules when package.json is not used."
-            exit 1
-          fi
+          # cache: 'yarn' ← убираем, так как нет package.json
+      - name: Verify node_modules
+        run: test -d node_modules || { echo "❌ node_modules missing"; exit 1; }
       - name: Run ESLint
         run: npx eslint . --ext .js
 
@@ -37,12 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
-      - name: Check node_modules
-        run: |
-          if [ ! -d "node_modules" ]; then
-            echo "❌ ERROR: node_modules not found."
-            exit 1
-          fi
+      - name: Verify node_modules
+        run: test -d node_modules || { echo "❌ node_modules missing"; exit 1; }
       - name: Run tests
         run: npx jest
 
@@ -57,12 +50,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
-      - name: Check node_modules
-        run: |
-          if [ ! -d "node_modules" ]; then
-            echo "❌ ERROR: node_modules not found."
-            exit 1
-          fi
+      - name: Verify node_modules
+        run: test -d node_modules || { echo "❌ node_modules missing"; exit 1; }
       - name: Build project
         run: npx webpack --config webpack.prod.js
       - name: Setup Pages
@@ -76,6 +65,8 @@ jobs:
         uses: actions/deploy-pages@v4
 
 
+
+        
 #name: Netology AHJ
 #
 #on:
