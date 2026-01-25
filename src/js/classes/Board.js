@@ -13,7 +13,7 @@ export default class Board {
         holeEl.className = "hole";
         holeEl.dataset.x = j;
         holeEl.dataset.y = i;
-        boardEl.appendChild(holeEl);
+        boardEl.append(holeEl);
       }
     }
 

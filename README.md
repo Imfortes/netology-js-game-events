@@ -1,8 +1,5 @@
-# js-dom-game
-
-![CI](https://github.com/Imfortes/netology-work-with-dom/actions/workflows/web.yml/badge.svg)
-
-[![Tests](https://github.com/Imfortes/netology-work-with-dom/actions/workflows/test.yml/badge.svg)](https://github.com/Imfortes/netology-work-with-dom/actions)
-
-https://imfortes.github.io/js-dom-game/
 # netology-js-game-events
+
+[![CI](https://github.com/Imfortes/netology-js-game-events/actions/workflows/web.yml/badge.svg)](https://github.com/Imfortes/netology-js-game-events/actions/workflows/web.yml)
+
+🔗 [Посмотреть игру на GitHub Pages](https://imfortes.github.io/js-dom-game/)

@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22.14.0
           cache: 'yarn'
-      - run: yarn
+      - run: yarn --frozen-lockfile
       - run: yarn lint
 
   test:

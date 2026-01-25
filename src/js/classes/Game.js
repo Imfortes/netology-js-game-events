@@ -12,6 +12,8 @@ export default class Game {
     this.spawnInterval = null;
     this.timeDisplay = null;
     this.scoreDisplay = null;
+    this.isGameOver = false;
+    this.hideTimeout = null;
   }
 
   createUI() {
@@ -107,6 +109,8 @@ export default class Game {
   }
 
   spawnRandomCreature() {
+    if (this.isGameOver) return;
+
     if (this.activeCreature) {
       if (this.activeCreature.isVisible() && !this.activeCreature.wasHit) {
         this.registerMiss();
@@ -119,6 +123,10 @@ export default class Game {
 
     const newHole = this.getRandomEmptyHole();
     this.activeCreature.insertElement(newHole);
+
+    if (this.hideTimeout) {
+      clearTimeout(this.hideTimeout);
+    }
 
     setTimeout(() => {
       if (this.activeCreature && this.activeCreature.currentHole === newHole) {
@@ -140,15 +148,26 @@ export default class Game {
     }
   }
 
+  // handleHit() {
+  //   if (this.activeCreature && this.activeCreature.isVisible()) {
+  //     this.activeCreature.hit();
+  //     this.score += 1;
+  //     this.updateScoreUI();
+  //   }
+  // }
+
   handleHit() {
-    if (this.activeCreature && this.activeCreature.isVisible()) {
-      this.activeCreature.hit();
-      this.score += 1;
-      this.updateScoreUI();
+    if (this.isGameOver || !this.activeCreature || !this.activeCreature.isVisible()) {
+      return;
     }
+    this.activeCreature.hit();
+    this.score += 1;
+    this.updateScoreUI();
   }
 
   registerMiss() {
+    if (this.isGameOver) return;
+
     this.misses += 1;
     this.updateMissesUI();
 
@@ -158,12 +177,68 @@ export default class Game {
   }
 
   endGame() {
+    if (this.isGameOver) return;
+    this.isGameOver = true;
+
     if (this.spawnInterval) {
       clearInterval(this.spawnInterval);
+      this.spawnInterval = null;
     }
     if (this.timer) {
       this.timer.stop();
+      this.timer = null;
     }
-    alert(`Игра окончена! Ваш счёт: ${this.score}! Количество промахов: ${this.misses}`);
+
+    const existingModal = document.querySelector('.modal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+
+    // alert(`Игра окончена! Ваш счёт: ${this.score}! Количество промахов: ${this.misses}`);
+
+    const modal = document.createElement('div');
+    const modalHeader = document.createElement('div');
+    const modalBody = document.createElement('div');
+    const restartButton = document.createElement('button');
+
+    modal.className = 'modal';
+    modalHeader.className = 'modal-header';
+    modalBody.className = 'modal-body';
+    restartButton.className = 'btn-restart';
+    restartButton.textContent = 'Начать заново';
+
+    modalBody.textContent = `Игра окончена! Ваш счёт: ${this.score}! Количество промахов: ${this.misses}`
+
+    const closeModal = document.createElement('a');
+    closeModal.className = 'close-modal';
+    closeModal.insertAdjacentHTML('beforeend', `
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+      <path d="M 4.707 3.293 L 3.293 4.707 L 10.586 12 L 3.293 19.293 L 4.707 20.707 L 12 13.414 L 19.293 20.707 L 20.707 19.293 L 13.414 12 L 20.707 4.707 L 19.293 3.293 L 12 10.586 L 4.707 3.293 z"/>
+    </svg>
+  `);
+
+    const closeHandler = () => {
+      modal.classList.remove('open');
+      setTimeout(() => {
+        modal.remove();
+        location.reload();
+      }, 300);
+    };
+
+    closeModal.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeHandler();
+    });
+
+    restartButton.addEventListener('click', closeHandler);
+
+    modalHeader.append(closeModal);
+    modal.append(modalHeader);
+    modal.append(modalBody);
+    modal.append(restartButton);
+
+    document.body.append(modal);
+    modal.classList.add('open');
+
   }
 }
